@@ -5,13 +5,13 @@ from uuid import uuid4
 
 from langchain_core.messages import AIMessage
 
-from navgent import BrowserFrameChangedEvent
-from navgent.events import AgentMessageDeltaEvent, RunCompletedEvent
-from navgent.exceptions import (
+from tabvio_agent import BrowserFrameChangedEvent
+from tabvio_agent.events import AgentMessageDeltaEvent, RunCompletedEvent
+from tabvio_agent.exceptions import (
     SessionNotReadyForFollowUpError,
     SessionNotWaitingForInputError,
 )
-from navgent.settings import AgentSettings
+from tabvio_agent.settings import AgentSettings
 
 from .session_support import build_session, next_event, ready
 

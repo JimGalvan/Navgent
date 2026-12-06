@@ -4,10 +4,10 @@ from uuid import uuid4
 
 from langchain_core.messages import AIMessage
 
-from navgent import constants
-from navgent.browser.constants import FRAME_QUALITY, FRAME_QUALITY_TAKEOVER
-from navgent.exceptions import SessionNotWaitingForInputError
-from navgent.models import (
+from tabvio_agent import constants
+from tabvio_agent.browser.constants import FRAME_QUALITY, FRAME_QUALITY_TAKEOVER
+from tabvio_agent.exceptions import SessionNotWaitingForInputError
+from tabvio_agent.models import (
     ClickAction,
     KeyAction,
     MouseDownAction,

@@ -3,10 +3,22 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "navgent"
+name = "tabvio-agent"
 version = "0.1.0"
 description = "An event-driven browser agent built with LangChain, deepagents, and Playwright."
-requires-python = ">=3.12"
+readme = "README.md"
+license = "Apache-2.0"
+keywords = ["browser", "automation", "agent", "langchain", "playwright"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+requires-python = ">=3.11"
 dependencies = [
     "deepagents>=0.7.25,<0.8",
     "langgraph>=1.2.15,<2.0",
@@ -14,20 +26,22 @@ dependencies = [
     "langchain-core>=1.6.10,<2.0",
     "langchain-openai>=1.7.2,<2.0",
     "langchain-quickjs>=0.3.9,<0.4",
-    "playwright>=1.64.0,<2.0",
+    "playwright>=1.59.0,<2.0",
     "pydantic>=2.0,<3.0",
-    "python-dotenv>=1.0",
-    "fastapi>=0.115",
-    "opencv-python-headless>=4.10,<5.0",
-    "numpy>=2.0,<3.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/JimGalvan/Tabvio"
+Repository = "https://github.com/JimGalvan/Tabvio"
+Issues = "https://github.com/JimGalvan/Tabvio/issues"
+
 [tool.setuptools.packages.find]
-include = ["navgent*"]
+where = ["src"]
+include = ["tabvio_agent*"]
 
 [tool.setuptools.package-data]
-"navgent.browser" = ["scripts/*.js"]
-"navgent.browser_agent" = ["skills/**/*"]
+"tabvio_agent.browser" = ["scripts/*.js"]
+"tabvio_agent.browser_agent" = ["skills/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -37,7 +51,10 @@ timeout = 30
 [tool.ruff]
 extend-exclude = ["notebooks"]
 lint.select = ["E", "F", "I", "UP"]
-lint.ignore = ["T201", "E501", "UP006", "UP007", "UP040", "E402"]
+lint.ignore = ["T201", "E501", "UP006", "UP007", "E402"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/tabvio_agent/browser/page_content.py" = ["UP035"]
 
 [dependency-groups]
 dev = [
@@ -45,5 +62,6 @@ dev = [
     "notebook>=7.6.2",
     "pytest>=8.0.0,<9.0.0",
     "pytest-timeout>=2.4.0",
+    "python-dotenv",
     "ruff>=0.15.17",
 ]

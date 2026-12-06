@@ -3,49 +3,35 @@ from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 from uuid import UUID, uuid4
 
-from navgent.models import CredentialMetadata, CredentialSecret
-from navgent.session import BrowserAgentSession
-from navgent.settings import AgentSettings
+from tabvio_agent.models import CredentialMetadata, CredentialSecret
+from tabvio_agent.session import BrowserAgentSession
+from tabvio_agent.settings import AgentSettings
 
 
 class SessionConstructionTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        manager_patch = patch("navgent.session.BrowserManager")
-        self.manager = manager_patch.start()
+        manager_patch = patch("tabvio_agent.session.BrowserManager")
+        self.browser_manager = manager_patch.start()
         self.addCleanup(manager_patch.stop)
-        browser_patch = patch("navgent.session.BrowserSession")
+        browser_patch = patch("tabvio_agent.session.BrowserSession")
         self.browser = browser_patch.start()
         self.addCleanup(browser_patch.stop)
-        agent_patch = patch("navgent.session.build_browser_agent")
+        agent_patch = patch("tabvio_agent.session.build_browser_agent")
         self.agent = agent_patch.start()
         self.addCleanup(agent_patch.stop)
 
     def test_settings_build_the_browser_and_agent_inside_the_library(self):
         settings = AgentSettings(
             strong_model="anthropic:strong-model", fast_model="openai:fast-model", headless=False,
-            browser_channel="chrome", trace_path=Path("trace.zip"), recording_dir=Path("recording"),
-            browser_ws_endpoint="ws://127.0.0.1:3000/", allowed_hosts=("www.saucedemo.com",),
+            browser_channel="chrome", trace_path=Path("trace.zip"),
         )
         session = BrowserAgentSession(settings)
-        self.manager.assert_called_once_with(
-            headless=False,
-            channel="chrome",
-            ws_endpoint="ws://127.0.0.1:3000/",
-            allowed_hosts=("www.saucedemo.com",),
-            asset_hosts=(),
-        )
+        self.browser_manager.assert_called_once_with(headless=False, channel="chrome")
         self.browser.assert_called_once_with(
-            self.manager.return_value,
-            trace_path=settings.trace_path,
-            recording_dir=settings.recording_dir,
-            allowed_hosts=("www.saucedemo.com",),
-            on_request_blocked=session._report_blocked_request,
-            redactor=session._redactor,
-            asset_hosts=(),
+            self.browser_manager.return_value, trace_path=settings.trace_path,
         )
         self.agent.assert_called_once_with(
-            self.browser.return_value, session._sensitive_inputs, settings,
-            credential_provider=None, redactor=session._redactor,
+            self.browser.return_value, session._sensitive_inputs, settings, credential_provider=None,
         )
         self.assertIs(session._runtime.agent, self.agent.return_value)
         self.assertEqual(vars(session._runtime.context), {})
@@ -53,13 +39,13 @@ class SessionConstructionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_the_async_provider_is_scoped_to_selected_credentials(self):
         selected_id, unselected_id = uuid4(), uuid4()
-        selected = CredentialMetadata(selected_id, "Selected", ("example.com",), "hint", False)
-        unselected = CredentialMetadata(unselected_id, "Unselected", ("example.com",), "hint", False)
+        selected = CredentialMetadata(selected_id, "Selected", ["example.com"], "hint", False)
+        unselected = CredentialMetadata(unselected_id, "Unselected", ["example.com"], "hint", False)
         secret = CredentialSecret(password="secret")
-        provider = Mock(list_selected=AsyncMock(return_value=(selected, unselected)), resolve=AsyncMock(return_value=secret))
-        BrowserAgentSession(AgentSettings(), credential_provider=provider, selected_credential_ids=(selected_id,))
+        provider = Mock(list_selected=AsyncMock(return_value=[selected, unselected]), resolve=AsyncMock(return_value=secret))
+        BrowserAgentSession(AgentSettings(), credential_provider=provider, selected_credential_ids=[selected_id])
         scoped = self.agent.call_args.kwargs["credential_provider"]
-        self.assertEqual(await scoped.list_selected(), (selected,))
+        self.assertEqual(await scoped.list_selected(), [selected])
         self.assertIs(await scoped.resolve(selected_id, "example.com"), secret)
         provider.resolve.assert_awaited_once_with(selected_id, "example.com")
         with self.assertRaisesRegex(ValueError, "not selected"):
@@ -68,11 +54,11 @@ class SessionConstructionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_empty_selection_does_not_expose_provider_credentials(self):
         credential_id = uuid4()
-        metadata = CredentialMetadata(credential_id, "Saved", ("example.com",), "hint", False)
-        provider = Mock(list_selected=AsyncMock(return_value=(metadata,)), resolve=AsyncMock())
+        metadata = CredentialMetadata(credential_id, "Saved", ["example.com"], "hint", False)
+        provider = Mock(list_selected=AsyncMock(return_value=[metadata]), resolve=AsyncMock())
         BrowserAgentSession(AgentSettings(), credential_provider=provider)
         scoped = self.agent.call_args.kwargs["credential_provider"]
-        self.assertEqual(await scoped.list_selected(), ())
+        self.assertEqual(await scoped.list_selected(), [])
         with self.assertRaises(ValueError):
             await scoped.resolve(credential_id, "example.com")
         provider.resolve.assert_not_awaited()

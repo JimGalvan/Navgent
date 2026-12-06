@@ -1,6 +1,6 @@
 import unittest
 
-from navgent.sensitive_input import SensitiveInputChannel
+from tabvio_agent.sensitive_input import SensitiveInputChannel
 
 
 class SensitiveInputChannelTests(unittest.TestCase):

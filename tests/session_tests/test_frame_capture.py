@@ -2,7 +2,7 @@ import asyncio
 import unittest
 from unittest.mock import patch
 
-from navgent import constants
+from tabvio_agent import constants
 
 from .session_support import FakeBrowser, build_session
 
@@ -54,7 +54,7 @@ class SessionFrameCaptureTests(unittest.IsolatedAsyncioTestCase):
     async def test_capture_calls_have_the_original_timeout(self):
         session, _ = build_session()
         self.addAsyncCleanup(session.close)
-        with patch("navgent.session.asyncio.timeout", wraps=asyncio.timeout) as capture:
+        with patch("tabvio_agent.session.asyncio.timeout", wraps=asyncio.timeout) as capture:
             session._start_frame_capture()
             frames = session.screen_frames()
             self.assertEqual(await anext(frames), b"jpeg-frame")

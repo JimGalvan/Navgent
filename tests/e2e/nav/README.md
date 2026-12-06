@@ -1,6 +1,6 @@
 # Nav test site
 
-Five pages for exercising Navgent's page navigation and tab handling. No iframes here
+Five pages for exercising Tabvio's page navigation and tab handling. No iframes here
 on purpose — for the iframe cases see `../index.html`.
 
 Serve it from the same root as the other e2e page:

@@ -7,9 +7,9 @@ from langchain_core.tools import tool
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import interrupt
 
-from navgent.session import BrowserAgentSession
-from navgent.settings import AgentSettings
-from navgent.shared.events import publish_custom_event
+from tabvio_agent.session import BrowserAgentSession
+from tabvio_agent.settings import AgentSettings
+from tabvio_agent.shared.events import publish_custom_event
 
 
 class ScriptedModel(GenericFakeChatModel):
@@ -24,18 +24,12 @@ class FakeBrowser:
         self.close = AsyncMock()
         self.capture_screen_frame = AsyncMock(return_value=b"jpeg-frame")
         self.fill_sensitive = AsyncMock(return_value="Filled element [8] and submitted it")
-        self.performed_clicks = []
         self.user_click = AsyncMock(return_value="Clicked")
         self.user_mouse_down = AsyncMock(return_value="Held")
         self.user_mouse_up = AsyncMock(return_value="Released")
         self.user_scroll = AsyncMock(return_value="Scrolled")
         self.user_key = AsyncMock(return_value="Pressed Enter")
         self.user_text = AsyncMock(return_value="Typed text")
-
-    def take_performed_clicks(self):
-        clicks = self.performed_clicks
-        self.performed_clicks = []
-        return clicks
 
 
 @tool
@@ -53,8 +47,8 @@ def build_session(*messages, settings=None, tools=None, browser=None):
         return create_deep_agent(
             model=model, tools=selected_tools or [ask_person], checkpointer=InMemorySaver(),
         )
-    with patch("navgent.session.BrowserSession", return_value=browser):
-        with patch("navgent.session.build_browser_agent", side_effect=build_agent):
+    with patch("tabvio_agent.session.BrowserSession", return_value=browser):
+        with patch("tabvio_agent.session.build_browser_agent", side_effect=build_agent):
             session = BrowserAgentSession(settings or AgentSettings())
     return session, browser
 
