@@ -9,6 +9,7 @@ from navgent.browser.payment_detection_result import PaymentDetectionResult
 from navgent.browser_agent.context import AgentContext
 from navgent.browser_agent.tools import build_browser_tools
 from navgent.models import CredentialMetadata, CredentialSecret
+from navgent.redaction import SecretRedactor
 
 NO_BOUNDS = Bounds(0, 0, 0, 0, 0, 0, 0, 0)
 REASON = "Filling the contact details"
@@ -23,6 +24,11 @@ class ObservedBrowser:
         self.fills = []
         self.payment_detection_result = PaymentDetectionResult()
         self.page = SimpleNamespace(url="https://shop.example")
+        self.redactor = SecretRedactor()
+        self.current_step = None
+
+    def take_performed_clicks(self):
+        return []
 
     async def wait_for_page_to_settle(self):
         return self.page.url
@@ -113,9 +119,9 @@ class AgentContactCredentialTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(browser.fills[-1], (1, value))
             self.assertEqual(events, [
                 {"event_type": "browser.action.started", "payload": {
-                    "action": "fill_credential", "target": "Email", "value": "", "reason": REASON}},
+                    "action": "fill_credential", "target": "Email", "value": "", "reason": REASON, "step": None}},
                 {"event_type": "browser.action.completed", "payload": {
-                    "action": "fill_credential", "target": "Email", "value": "", "reason": REASON}},
+                    "action": "fill_credential", "target": "Email", "value": "", "reason": REASON, "step": None}},
             ])
             self.assertNotIn(value, json.dumps(result))
             self.assertNotIn(value, json.dumps(events))
@@ -160,7 +166,7 @@ class AgentContactCredentialTests(unittest.IsolatedAsyncioTestCase):
                     "event_type": "browser.action.failed",
                     "payload": {
                         "action": "fill_credential", "target": "Email", "value": "",
-                        "reason": REASON, "error": error,
+                        "reason": REASON, "step": None, "error": error,
                     },
                 })
                 self.assertEqual(browser.fills, [])

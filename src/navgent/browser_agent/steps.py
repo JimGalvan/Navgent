@@ -65,6 +65,14 @@ class StepPlan(BaseModel):
     reason: str = Field(
         min_length=1, max_length=300, description="One short sentence on why these actions run now.",
     )
+    step: int | None = Field(
+        default=None, ge=1, description="The number of the task's step these actions carry out, when it has numbered steps.",
+    )
+
+
+def check_step_order(step: int | None, last_step: int) -> None:
+    if step is not None and step < last_step:
+        raise ValueError(f"step {step} comes after step {last_step}; run the steps in order")
 
 
 def require_fillable_element(
@@ -141,6 +149,7 @@ def step_event_payload(browser: BrowserSession, step: BrowserStep, plan: StepPla
         "target": element_label(browser, step.element_index),
         "value": step_value(browser, step),
         "reason": plan.reason,
+        "step": plan.step,
     }
 
 

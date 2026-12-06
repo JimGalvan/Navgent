@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Any, get_args
 from uuid import UUID
 
-from navgent.events import AgentEvent
+from navgent.events import AgentEvent, CustomEvent
 from navgent.models import Todo
 
 
@@ -28,4 +28,4 @@ class EventUtils:
             for event_field in fields(event_class):
                 if event_field.name == "event_type" and event_field.default == event_type:
                     return event_class(**values)
-        raise ValueError(f"Unknown agent event type: {event_type}")
+        return CustomEvent(event_type, dict(payload))

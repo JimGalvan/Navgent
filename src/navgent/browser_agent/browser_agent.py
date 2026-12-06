@@ -3,6 +3,7 @@ from pathlib import Path
 from deepagents import create_deep_agent
 from deepagents.backends import CompositeBackend, FilesystemBackend
 from langchain.agents.middleware import ModelRetryMiddleware, TodoListMiddleware
+from langchain_core.tools import BaseTool
 from langgraph.checkpoint.memory import InMemorySaver
 
 from navgent.browser.session import BrowserSession
@@ -21,6 +22,8 @@ def build_browser_agent(
         sensitive_inputs: SensitiveInputChannel,
         settings: AgentSettings,
         credential_provider: CredentialProvider | None = None,
+        extra_tools: list[BaseTool] | None = None,
+        extra_prompt: str = "",
 ):
     agent_skills_path = Path(__file__).resolve().parent / "skills"
     agent_files_path = Path(__file__).resolve().parent / "files"
@@ -52,9 +55,9 @@ def build_browser_agent(
         model=build_strong_model(settings.strong_model),
         backend=backend,
         checkpointer=InMemorySaver(),
-        system_prompt=SYSTEM_PROMPT,
+        system_prompt=SYSTEM_PROMPT + extra_prompt,
         skills=["/skills"],
-        tools=tools,
+        tools=tools + (extra_tools or []),
         subagents=[page_navigator_subagent],
         middleware=[
             ModelRetryMiddleware(

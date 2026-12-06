@@ -6,7 +6,7 @@ from functools import cache
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from playwright.async_api import BrowserContext, ElementHandle, Page
+from playwright.async_api import BrowserContext, ElementHandle, Page, Request, Route
 from playwright.async_api import Frame as PlaywrightFrame
 from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 
@@ -20,6 +20,7 @@ from navgent.browser.browser_utils import (
     url_origin,
 )
 from navgent.browser.constants import (
+    ASSET_RESOURCE_TYPES,
     FRAME_QUALITY,
     LOAD_TIMEOUT_MS,
     OBSERVE_ATTEMPTS,
@@ -29,11 +30,19 @@ from navgent.browser.constants import (
     VIEWPORT_WIDTH,
 )
 from navgent.browser.element_factory import ElementFactory
-from navgent.browser.models import Element, Iframe, Observation, Tab, Viewport
+from navgent.browser.models import Box, Element, Iframe, Observation, Tab, Viewport
 from navgent.browser.page_content import PageContent
 from navgent.browser.payment_detection_result import PaymentDetectionResult
 from navgent.browser.payment_detector import PaymentDetector
+from navgent.browser.recording import (
+    PageRecorder,
+    PerformedClick,
+    Recording,
+    wall_time_ms,
+)
+from navgent.browser.request_blocks import BlockedRequest, RequestBlockTracker
 from navgent.browser.target_registry import TargetRegistry
+from navgent.redaction import SecretRedactor
 
 logger = logging.getLogger(__name__)
 
@@ -49,9 +58,29 @@ class BrowserSession:
             self,
             browser_manager: BrowserManager,
             trace_path: Path | None = None,
+            recording_dir: Path | None = None,
+            allowed_hosts: list[str] | None = None,
+            asset_hosts: list[str] | None = None,
+            on_request_blocked: Callable[[BlockedRequest], None] | None = None,
+            redactor: SecretRedactor | None = None,
     ):
+        allowed_hosts = allowed_hosts or []
+        asset_hosts = asset_hosts or []
         self._browser_manager = browser_manager
         self._trace_path = trace_path
+        self._recording_dir = recording_dir
+        self.redactor = redactor or SecretRedactor()
+        self._request_blocks = RequestBlockTracker(allowed_hosts + asset_hosts) if allowed_hosts else None
+        self._asset_hosts: set[str] = set()
+        if allowed_hosts:
+            self._asset_hosts = {host.lower() for host in asset_hosts}
+        self._on_request_blocked = on_request_blocked
+        self.current_step: int | None = None
+        self._recorders: list[PageRecorder] = []
+        self._recording_starts: list[asyncio.Task[None]] = []
+        self._performed_clicks: list[PerformedClick] = []
+        self.recording_paths: list[Path] = []
+        self.recordings: list[Recording] = []
         self._context: BrowserContext | None = None
         self._page: Page | None = None
         self._iframe: PlaywrightFrame | None = None
@@ -94,10 +123,75 @@ class BrowserSession:
             self._context = await browser.new_context(
                 viewport={"width": VIEWPORT_WIDTH, "height": VIEWPORT_HEIGHT}
             )
+            if self._recording_dir is not None:
+                self._context.on("page", self._start_recording)
+            if self._request_blocks is not None and self._on_request_blocked is not None:
+                self._context.on("requestfailed", self._report_failed_request)
+            if self._asset_hosts:
+                await self._context.route(self._is_asset_url, self._route_asset_request)
             if self._trace_path is not None:
                 await self._context.tracing.start(screenshots=False, snapshots=True)
 
         return self._context
+
+    def _report_failed_request(self, request: Request) -> None:
+        blocked = self._request_blocks.check(request.url, request.failure, self.current_step)
+        if blocked is not None:
+            self._on_request_blocked(blocked)
+
+    def _is_asset_url(self, url: str) -> bool:
+        return (urlsplit(url).hostname or "").lower() in self._asset_hosts
+
+    async def _route_asset_request(self, route: Route) -> None:
+        request = route.request
+        allowed = (
+            request.method == "GET"
+            and request.resource_type in ASSET_RESOURCE_TYPES
+            and self.redactor.redact(request.url) == request.url
+        )
+        if allowed:
+            await route.continue_()
+        else:
+            await route.abort("blockedbyclient")
+
+    def _start_recording(self, page: Page) -> None:
+        recorder = PageRecorder(page, self._recording_dir, VIEWPORT_WIDTH, VIEWPORT_HEIGHT)
+        self._recorders.append(recorder)
+        self._recording_starts.append(asyncio.create_task(recorder.start()))
+
+    async def _wait_for_recordings_to_start(self) -> None:
+        starts = self._recording_starts
+        self._recording_starts = []
+        await asyncio.gather(*starts)
+
+    async def _finish_recordings(self) -> None:
+        await self._wait_for_recordings_to_start()
+        stops = []
+        for recorder in self._recorders:
+            stops.append(recorder.stop())
+        await asyncio.gather(*stops)
+        for recorder in self._recorders:
+            if recorder.path.exists() and recorder.path.stat().st_size > 0:
+                self.recording_paths.append(recorder.path)
+                self.recordings.append(recorder.describe())
+        self._recorders = []
+
+    def _recorder_for(self, page: Page) -> PageRecorder | None:
+        for recorder in self._recorders:
+            if recorder.page is page:
+                return recorder
+        return None
+
+    def current_recording(self) -> PageRecorder | None:
+        if not self.is_open:
+            return None
+        return self._recorder_for(self._page)
+
+    def viewport_size(self) -> tuple[int, int]:
+        size = self.page.viewport_size
+        if size is None:
+            return VIEWPORT_WIDTH, VIEWPORT_HEIGHT
+        return size["width"], size["height"]
 
     async def _stop_trace(self) -> None:
         if self._trace_path is None or self._context is None:
@@ -139,6 +233,7 @@ class BrowserSession:
 
         if not self.is_open:
             self._reset_page_state(await context.new_page())
+            await self._wait_for_recordings_to_start()
 
         await self._page.goto(url, timeout=LOAD_TIMEOUT_MS)
         self._reset_page_state(self._page)
@@ -182,8 +277,8 @@ class BrowserSession:
                 Tab(
                     id=tab_id,
                     selected=page is self._page,
-                    title=title,
-                    url=page.url,
+                    title=self.redactor.redact(title),
+                    url=self.redactor.redact(page.url),
                 )
             )
 
@@ -204,8 +299,8 @@ class BrowserSession:
                     id=frame_id,
                     selected=frame is active_frame,
                     main=frame is main_frame,
-                    name=frame.name or "",
-                    url=frame.url,
+                    name=self.redactor.redact(frame.name or ""),
+                    url=self.redactor.redact(frame.url),
                 )
             )
 
@@ -288,7 +383,7 @@ class BrowserSession:
         return elements
 
     async def _observe_current_page(self) -> Observation:
-        result = json.loads(await self._scan_page())
+        result = self.redactor.redact_data(json.loads(await self._scan_page()))
 
         unique_raw_elements = self._remove_duplicate_links(result["elements"])
         viewport = Viewport(**result["viewport"])
@@ -299,11 +394,12 @@ class BrowserSession:
         page_content = await PageContent.get_page_content(
             self._page, self._active_frame(), result, char_budget=500
         )
+        page_content = self.redactor.redact(page_content)
         self._payment_detection_result = await self._payment_detector.detect(self._page)
 
         return Observation(
-            url=self.page.url,
-            title=await self.page.title(),
+            url=self.redactor.redact(self.page.url),
+            title=self.redactor.redact(await self.page.title()),
             pages_below=float(result.get("pagesBelow", 0)),
             elements=self._elements,
             page_content=page_content,
@@ -320,14 +416,16 @@ class BrowserSession:
         return None
 
     async def get_text_in_viewport(self) -> str:
-        return await evaluate_with_timeout(
+        text = await evaluate_with_timeout(
             self._active_frame(), self._get_script("get-text-in-viewport.js")
         )
+        return self.redactor.redact(text)
 
     async def get_page_text(self) -> str:
-        return await evaluate_with_timeout(
+        text = await evaluate_with_timeout(
             self._active_frame(), self._get_script("get-page-text.js")
         )
+        return self.redactor.redact(text)
 
     @staticmethod
     def _describe_form_field(field: dict) -> str:
@@ -336,17 +434,43 @@ class BrowserSession:
             value = "(empty)"
         return f"{field['label']}: {value}"
 
-    async def get_form_values(self) -> list[str]:
-        """What the visible form controls hold now, as `Label: value` lines."""
+    async def _read_form_fields(self) -> list[dict]:
         frame = self._active_frame()
         sensitive_controls = await self._sensitive_controls_in(frame)
         fields = await evaluate_with_timeout(
             frame, self._get_script("get-form-values.js"), sensitive_controls
         )
+        return self.redactor.redact_data(fields)
+
+    async def get_form_values(self) -> list[str]:
+        """What the visible form controls hold now, as `Label: value` lines."""
         lines = []
-        for field in fields:
+        for field in await self._read_form_fields():
             lines.append(self._describe_form_field(field))
         return lines
+
+    async def locate_quote(self, quote: str) -> Box | None:
+        found = await evaluate_with_timeout(
+            self._active_frame(), self._get_script("locate-text.js"), quote
+        )
+        if not found:
+            found = await self._locate_form_field(quote)
+        if len(found) != 1 or not found[0]["unobscured"]:
+            return None
+
+        x, y = await self._page_coordinates(found[0]["x"], found[0]["y"])
+        box = Box(round(x, 1), round(y, 1), round(found[0]["width"], 1), round(found[0]["height"], 1))
+        if not box.fits_inside(*self.viewport_size()):
+            return None
+        return box
+
+    async def _locate_form_field(self, quote: str) -> list[dict]:
+        wanted = " ".join(quote.split())
+        found = []
+        for field in await self._read_form_fields():
+            if " ".join(self._describe_form_field(field).split()) == wanted:
+                found.append({**field["box"], "unobscured": True})
+        return found
 
     async def _sensitive_controls_in(self, frame: PlaywrightFrame) -> list[ElementHandle]:
         kept = []
@@ -411,7 +535,28 @@ class BrowserSession:
             raise ValueError(f"Element [{element_index}] is not available")
 
         horizontal, vertical = await self._page_coordinates(element.cx, element.cy)
+        clicked_at = wall_time_ms()
         await page.mouse.click(horizontal, vertical)
+        self._remember_click(page, horizontal, vertical, clicked_at)
+
+    def _remember_click(self, page: Page, horizontal: float, vertical: float, clicked_at: float) -> None:
+        size = page.viewport_size or {"width": VIEWPORT_WIDTH, "height": VIEWPORT_HEIGHT}
+        recorder = self._recorder_for(page)
+        recording_id = None
+        recording_time = None
+        if recorder is not None:
+            recording_id = recorder.id
+            recording_time = recorder.recording_time_ms(clicked_at)
+        self._performed_clicks.append(
+            PerformedClick(
+                horizontal, vertical, size["width"], size["height"], clicked_at, recording_id, recording_time,
+            )
+        )
+
+    def take_performed_clicks(self) -> list[PerformedClick]:
+        clicks = self._performed_clicks
+        self._performed_clicks = []
+        return clicks
 
     async def click(self, element_index: int) -> str:
         await self._click_element(element_index)
@@ -552,7 +697,8 @@ class BrowserSession:
 
         await page.bring_to_front()
         self._reset_page_state(page)
-        return f"Switched to tab with title {await page.title()} and url {page.url}"
+        title = self.redactor.redact(await page.title())
+        return f"Switched to tab with title {title} and url {self.redactor.redact(page.url)}"
 
     async def switch_to_iframe(self, iframe_id: str) -> str:
         frame = self._iframes.get(iframe_id)
@@ -563,7 +709,7 @@ class BrowserSession:
         if frame is not self.page.main_frame:
             await (await frame.frame_element()).scroll_into_view_if_needed()
         self._invalidate_elements()
-        return f"Switched to frame {iframe_id} with url {frame.url}"
+        return f"Switched to frame {iframe_id} with url {self.redactor.redact(frame.url)}"
 
     def _invalidate_elements(self) -> None:
         self._elements = []
@@ -621,6 +767,7 @@ class BrowserSession:
         """Close this session's context. The browser belongs to BrowserManager."""
         if self._context is not None:
             await self._stop_trace()
+            await self._finish_recordings()
             await self._context.close()
             self._context = None
 

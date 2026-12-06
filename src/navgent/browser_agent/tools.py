@@ -27,6 +27,7 @@ from navgent.browser_agent.steps import (
     StepPlan,
     TypeStep,
     changes_fields,
+    check_step_order,
     step_event_payload,
     step_reference,
     validate_plan,
@@ -55,6 +56,7 @@ def build_browser_tools(
     acknowledged_payment_surface: str | None = None
     pending_payment_observation = None
     pending_payment_question: str | None = None
+    last_step = 0
     browser_lock = asyncio.Lock()
 
     @tool
@@ -178,14 +180,16 @@ def build_browser_tools(
 
     @tool(args_schema=STEP_PLAN_SCHEMA)
     async def execute_steps(
-            steps: list, runtime: ToolRuntime[AgentContext], reason: str = "",
+            steps: list, runtime: ToolRuntime[AgentContext], reason: str = "", step: int | None = None,
     ) -> str:
         """Validate and execute browser steps, including credential and MFA steps."""
+        nonlocal last_step
         async with browser_lock:
             await guard_payment_surface(runtime)
 
             try:
-                plan = StepPlan.model_validate({"steps": steps, "reason": reason})
+                plan = StepPlan.model_validate({"steps": steps, "reason": reason, "step": step})
+                check_step_order(plan.step, last_step)
                 validate_plan(browser, plan.steps)
             except (ValidationError, ValueError) as exception:
                 return json.dumps(
@@ -198,6 +202,9 @@ def build_browser_tools(
                     }
                 )
 
+            if plan.step is not None:
+                last_step = plan.step
+            browser.current_step = plan.step
             previous_url = browser.page.url
             completed = []
             notes = []
@@ -210,11 +217,14 @@ def build_browser_tools(
                     if note is not None:
                         notes.append(note)
                 except GraphInterrupt:
+                    publish_clicks(step, plan)
                     raise
                 except Exception as exception:
+                    publish_clicks(step, plan)
+                    error = browser.redactor.redact(str(exception))
                     publish_custom_event(
                         "browser.action.failed",
-                        {**event_payload, "error": str(exception)},
+                        {**event_payload, "error": error},
                     )
                     return json.dumps(
                         {
@@ -222,11 +232,12 @@ def build_browser_tools(
                             "kind": "execution_error",
                             "completed": completed,
                             "failed": reference,
-                            "error": str(exception),
+                            "error": error,
                             "notes": notes,
                         }
                     )
 
+                publish_clicks(step, plan)
                 completed.append(reference)
                 completed_payload = dict(event_payload)
                 if changes_fields(step):
@@ -236,7 +247,7 @@ def build_browser_tools(
 
             current_url = await browser.wait_for_page_to_settle()
             if current_url != previous_url:
-                notes.append(f"URL changed to {current_url}")
+                notes.append(browser.redactor.redact(f"URL changed to {current_url}"))
 
             return json.dumps(
                 {
@@ -247,6 +258,10 @@ def build_browser_tools(
                     "notes": notes,
                 }
             )
+
+    def publish_clicks(step: BrowserStep, plan: StepPlan) -> None:
+        for click in browser.take_performed_clicks():
+            publish_custom_event("browser.click", click.event_payload(step.action, plan.step))
 
     async def read_form_values() -> list[str]:
         try:
@@ -282,9 +297,11 @@ def build_browser_tools(
             del secret
             if not value:
                 raise ValueError(f"The selected credential has no saved {step.field} field")
+            browser.redactor.add(value)
             return value
 
-        await browser.fill_credential(step.element_index, browser.current_hostname, read_value)
+        target_host = settings.credential_host or browser.current_hostname
+        await browser.fill_credential(step.element_index, target_host, read_value)
 
     async def request_mfa_code(step: MfaCodeStep, runtime: ToolRuntime[AgentContext]) -> str:
         request = sensitive_inputs.begin(

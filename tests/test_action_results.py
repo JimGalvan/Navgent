@@ -22,6 +22,7 @@ class ActionResultTests(unittest.IsolatedAsyncioTestCase):
             is_closed=Mock(return_value=False),
             mouse=SimpleNamespace(click=AsyncMock()),
             keyboard=self.keyboard,
+            viewport_size=None,
         )
         self.browser = BrowserSession(BrowserManager())
         self.browser._reset_page_state(self.page)

@@ -1,15 +1,21 @@
 import asyncio
 import logging
 import time
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from types import TracebackType
 from typing import Any, Self
 from uuid import UUID, uuid4
 
+from langchain_core.tools import BaseTool
+
 from navgent import constants
 from navgent.browser.browser_manager import BrowserManager
 from navgent.browser.constants import FRAME_QUALITY, FRAME_QUALITY_TAKEOVER
+from navgent.browser.recording import Recording
+from navgent.browser.request_blocks import BlockedRequest
 from navgent.browser.session import BrowserSession
 from navgent.browser_agent.browser_agent import build_browser_agent
 from navgent.browser_agent.context import AgentContext
@@ -20,7 +26,9 @@ from navgent.events import (
     AgentMessageDeltaEvent,
     BrowserCaptureFailedEvent,
     BrowserCaptureRecoveredEvent,
+    BrowserClickEvent,
     BrowserControlAppliedEvent,
+    BrowserRequestBlockedEvent,
     InputReceivedEvent,
     RunCancelledEvent,
     RunCompletedEvent,
@@ -37,6 +45,7 @@ from navgent.exceptions import (
     SessionNotWaitingForInputError,
 )
 from navgent.models import BrowserControlAction, SessionStatus
+from navgent.redaction import SecretRedactor
 from navgent.runtime import LangChainAgentRuntime
 from navgent.sensitive_input import SensitiveInputChannel
 from navgent.settings import AgentSettings
@@ -49,25 +58,40 @@ class BrowserAgentSession:
             *,
             credential_provider: CredentialProvider | None = None,
             selected_credential_ids: list[UUID] | None = None,
+            extra_tools: Callable[[BrowserSession], list[BaseTool]] | None = None,
+            extra_prompt: str = "",
     ) -> None:
         if settings.max_runtime_seconds <= 0:
             raise ValueError("max_runtime_seconds must be greater than 0")
         if settings.sensitive_input_window_seconds <= 0:
             raise ValueError("sensitive_input_window_seconds must be greater than 0")
+        if credential_provider:
+            settings = replace(settings, trace_path=None)
         self._settings = settings
+        self._redactor = SecretRedactor()
         self._browser_manager = BrowserManager(
             headless=settings.headless,
             channel=settings.browser_channel,
+            ws_endpoint=settings.browser_ws_endpoint,
+            allowed_hosts=settings.allowed_hosts,
+            asset_hosts=settings.asset_hosts,
         )
         self._browser = BrowserSession(
             self._browser_manager,
             trace_path=settings.trace_path,
+            recording_dir=settings.recording_dir,
+            allowed_hosts=settings.allowed_hosts,
+            asset_hosts=settings.asset_hosts,
+            on_request_blocked=self._report_blocked_request,
+            redactor=self._redactor,
         )
         self._sensitive_inputs = SensitiveInputChannel()
         if credential_provider:
             credential_provider = SelectedCredentialProvider(credential_provider, selected_credential_ids or [])
         agent = build_browser_agent(
             self._browser, self._sensitive_inputs, settings, credential_provider=credential_provider,
+            extra_tools=extra_tools(self._browser) if extra_tools else [],
+            extra_prompt=extra_prompt,
         )
         self._runtime = LangChainAgentRuntime(agent, AgentContext(), uuid4())
         self._event_queue: asyncio.Queue[AgentEvent | None] = asyncio.Queue()
@@ -128,6 +152,8 @@ class BrowserAgentSession:
             submitted = await self._browser.fill_sensitive(
                 pending.element_index, value, pending.submit_element_index,
             )
+            for click in self._browser.take_performed_clicks():
+                await self._emit(BrowserClickEvent(**click.event_payload("request_mfa_code", None)))
             self._resuming = True
             await self._emit(SensitiveInputReceivedEvent(request_id, pending.kind))
             await self._start_turn(self._runtime.resume_input({"entered": True, "submitted": submitted}))
@@ -214,6 +240,14 @@ class BrowserAgentSession:
 
     def get_latest_frame(self) -> bytes | None:
         return self._latest_frame
+
+    @property
+    def recording_paths(self) -> list[Path]:
+        return list(self._browser.recording_paths)
+
+    @property
+    def recordings(self) -> list[Recording]:
+        return list(self._browser.recordings)
 
     def events(self) -> AsyncIterator[AgentEvent]:
         return self._events()
@@ -451,7 +485,11 @@ class BrowserAgentSession:
         await self._emit(SessionStatusEvent(status))
 
     async def _emit(self, event: AgentEvent) -> None:
-        await self._event_queue.put(event)
+        await self._event_queue.put(self._redactor.redact_data(event))
+
+    def _report_blocked_request(self, blocked: BlockedRequest) -> None:
+        event = BrowserRequestBlockedEvent(blocked.host, blocked.url, blocked.error, blocked.step)
+        self._event_queue.put_nowait(self._redactor.redact_data(event))
 
     async def _await_task(self, task: asyncio.Task[None] | None) -> None:
         if task is None or task is asyncio.current_task():

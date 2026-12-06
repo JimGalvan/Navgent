@@ -26,12 +26,17 @@ class SessionConstructionTests(unittest.IsolatedAsyncioTestCase):
             browser_channel="chrome", trace_path=Path("trace.zip"),
         )
         session = BrowserAgentSession(settings)
-        self.browser_manager.assert_called_once_with(headless=False, channel="chrome")
+        self.browser_manager.assert_called_once_with(
+            headless=False, channel="chrome", ws_endpoint=None, allowed_hosts=[], asset_hosts=[],
+        )
         self.browser.assert_called_once_with(
-            self.browser_manager.return_value, trace_path=settings.trace_path,
+            self.browser_manager.return_value, trace_path=settings.trace_path, recording_dir=None,
+            allowed_hosts=[], asset_hosts=[], on_request_blocked=session._report_blocked_request,
+            redactor=session._redactor,
         )
         self.agent.assert_called_once_with(
             self.browser.return_value, session._sensitive_inputs, settings, credential_provider=None,
+            extra_tools=[], extra_prompt="",
         )
         self.assertIs(session._runtime.agent, self.agent.return_value)
         self.assertEqual(vars(session._runtime.context), {})

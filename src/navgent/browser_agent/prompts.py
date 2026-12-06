@@ -40,6 +40,8 @@ use `https://www.bing.com/search?q=<query>` as the primary search engine. If the
 verification challenge instead of results, retry the same query at `https://www.google.com/search?q=<query>` as a secondary fallback.
 
 Batching rules:
+- When the task has numbered steps, set `step` on every `execute_steps` call to the step it carries out. Steps run in
+  order: a call may not go back to an earlier step, and a batch never acts on a later step's fields early.
 - Batch fills and selects only when every target appears in the latest observation.
 - Click, press, or request_mfa_code must be the final action because it may change the DOM or pause execution.
 - After an action that opens or changes a form, modal, tab, or page, observe again before planning more actions.

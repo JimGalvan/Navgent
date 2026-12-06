@@ -21,6 +21,7 @@ from navgent.browser_agent.context import AgentContext
 from navgent.browser_agent.schema_utils import SchemaUtils
 from navgent.browser_agent.steps import StepPlan, validate_plan
 from navgent.browser_agent.tools import build_browser_tools
+from navgent.redaction import SecretRedactor
 from navgent.sensitive_input import SensitiveInputChannel
 
 NO_BOUNDS = Bounds(0, 0, 0, 0, 0, 0, 0, 0)
@@ -49,6 +50,11 @@ class ObservedBrowser:
         self.fills = []
         self.clicks = []
         self.page = SimpleNamespace(url="https://shop.example")
+        self.redactor = SecretRedactor()
+        self.current_step = None
+
+    def take_performed_clicks(self):
+        return []
 
     async def wait_for_page_to_settle(self):
         return self.page.url
@@ -215,7 +221,7 @@ class StepPlanSchemaTests(unittest.TestCase):
             self.assertNotIn(unsupported, serialized)
         self.assertEqual(json.dumps(original), before)
         self.assertFalse(schema["additionalProperties"])
-        self.assertEqual(schema["required"], ["steps", "reason"])
+        self.assertEqual(schema["required"], ["steps", "reason", "step"])
         actions = []
         for branch in schema["properties"]["steps"]["items"]["anyOf"]:
             actions.append(branch["properties"]["action"]["const"])
@@ -232,7 +238,7 @@ class StepPlanSchemaTests(unittest.TestCase):
             schema = convert_to_openai_tool(browser_tool, strict=True)["function"]["parameters"]
             self.assertNotIn("runtime", schema["properties"])
             if browser_tool.name == "execute_steps":
-                self.assertEqual(list(schema["properties"]), ["steps", "reason"])
+                self.assertEqual(list(schema["properties"]), ["steps", "reason", "step"])
                 self.assertIn("anyOf", schema["properties"]["steps"]["items"])
 
 
@@ -361,14 +367,14 @@ class BrowserToolTests(unittest.IsolatedAsyncioTestCase):
         self.browser.press.assert_awaited_once_with(1, "Enter")
         self.assertEqual(self.events, [
             {"event_type": "browser.action.started", "payload": {
-                "action": "select", "target": "Email", "value": "standard", "reason": REASON}},
+                "action": "select", "target": "Email", "value": "standard", "reason": REASON, "step": None}},
             {"event_type": "browser.action.completed", "payload": {
-                "action": "select", "target": "Email", "value": "standard", "reason": REASON,
+                "action": "select", "target": "Email", "value": "standard", "reason": REASON, "step": None,
                 "fields": ["Email: ada@example.com"]}},
             {"event_type": "browser.action.started", "payload": {
-                "action": "press", "target": "Email", "value": "Enter", "reason": REASON}},
+                "action": "press", "target": "Email", "value": "Enter", "reason": REASON, "step": None}},
             {"event_type": "browser.action.completed", "payload": {
-                "action": "press", "target": "Email", "value": "Enter", "reason": REASON}},
+                "action": "press", "target": "Email", "value": "Enter", "reason": REASON, "step": None}},
         ])
 
     async def test_a_batch_reports_the_url_the_page_settled_on(self):
@@ -429,7 +435,7 @@ class BrowserToolTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.events[-1], {
             "event_type": "browser.action.failed",
             "payload": {
-                "action": "click", "target": "Sign in", "value": "", "reason": REASON,
+                "action": "click", "target": "Sign in", "value": "", "reason": REASON, "step": None,
                 "error": "Page changed",
             },
         })

@@ -67,7 +67,12 @@
     if (value.trim() && isPrivate(control)) {
       value = 'filled';
     }
-    fields.push({label: labelOf(control), value: value});
+    const box = control.getBoundingClientRect();
+    fields.push({
+      label: labelOf(control),
+      value: value,
+      box: { x: box.left, y: box.top, width: box.width, height: box.height },
+    });
   }
   return fields;
 })

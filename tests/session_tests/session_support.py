@@ -1,5 +1,5 @@
 import asyncio
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from deepagents import create_deep_agent
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
@@ -30,6 +30,7 @@ class FakeBrowser:
         self.user_scroll = AsyncMock(return_value="Scrolled")
         self.user_key = AsyncMock(return_value="Pressed Enter")
         self.user_text = AsyncMock(return_value="Typed text")
+        self.take_performed_clicks = Mock(return_value=[])
 
 
 @tool

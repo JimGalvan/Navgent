@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from navgent.constants import (
@@ -15,6 +15,11 @@ class AgentSettings:
     fast_model: str = DEFAULT_FAST_MODEL
     headless: bool = True
     browser_channel: str | None = None
+    browser_ws_endpoint: str | None = None
+    allowed_hosts: list[str] = field(default_factory=list)
+    asset_hosts: list[str] = field(default_factory=list)
+    credential_host: str | None = None
     trace_path: Path | None = None
+    recording_dir: Path | None = None
     max_runtime_seconds: float = DEFAULT_MAX_RUNTIME_SECONDS
     sensitive_input_window_seconds: float = DEFAULT_SENSITIVE_INPUT_WINDOW_SECONDS

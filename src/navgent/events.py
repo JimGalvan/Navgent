@@ -65,6 +65,7 @@ class BrowserActionStartedEvent:
     target: str
     value: str = ""
     reason: str = ""
+    step: int | None = None
     event_type: Literal["browser.action.started"] = field(default="browser.action.started", init=False)
 
 
@@ -75,6 +76,7 @@ class BrowserActionCompletedEvent:
     value: str = ""
     reason: str = ""
     fields: list[str] = field(default_factory=list)
+    step: int | None = None
     event_type: Literal["browser.action.completed"] = field(default="browser.action.completed", init=False)
 
 
@@ -85,7 +87,38 @@ class BrowserActionFailedEvent:
     error: str
     value: str = ""
     reason: str = ""
+    step: int | None = None
     event_type: Literal["browser.action.failed"] = field(default="browser.action.failed", init=False)
+
+
+@dataclass(frozen=True)
+class BrowserClickEvent:
+    click_id: str
+    action: BrowserAction
+    step: int | None
+    recording_id: str | None
+    x: float
+    y: float
+    viewport_width: int
+    viewport_height: int
+    wall_time_ms: float
+    recording_time_ms: float | None
+    event_type: Literal["browser.click"] = field(default="browser.click", init=False)
+
+
+@dataclass(frozen=True)
+class BrowserRequestBlockedEvent:
+    host: str
+    url: str
+    error: str
+    step: int | None
+    event_type: Literal["browser.request_blocked"] = field(default="browser.request_blocked", init=False)
+
+
+@dataclass(frozen=True)
+class CustomEvent:
+    event_type: str
+    payload: dict
 
 
 @dataclass(frozen=True)
@@ -176,6 +209,8 @@ _BrowserEvent: TypeAlias = (
     | BrowserActionStartedEvent
     | BrowserActionCompletedEvent
     | BrowserActionFailedEvent
+    | BrowserClickEvent
+    | BrowserRequestBlockedEvent
     | BrowserTabChangedEvent
     | BrowserFrameChangedEvent
     | BrowserObservationEvent
@@ -192,5 +227,5 @@ _SessionEvent: TypeAlias = (
     | BrowserControlAppliedEvent
 )
 AgentEvent: TypeAlias = (
-    AgentMessageDeltaEvent | _InputEvent | _BrowserEvent | TaskTodosEvent | _SessionEvent
+    AgentMessageDeltaEvent | _InputEvent | _BrowserEvent | TaskTodosEvent | _SessionEvent | CustomEvent
 )

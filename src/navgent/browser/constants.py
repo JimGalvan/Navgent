@@ -2,6 +2,10 @@ LOAD_TIMEOUT_MS = 6_000
 EVALUATE_TIMEOUT_SECONDS = 3
 SCAN_BUDGET_SECONDS = 5
 BROWSER_LAUNCH_ARGS = ["--disable-blink-features=AutomationControlled"]
+REMOTE_BROWSER_LAUNCH_ARGS = ["--disable-dev-shm-usage"]
+LAUNCH_OPTIONS_HEADER = "x-playwright-launch-options"
+REMOTE_CONNECT_TIMEOUT_MS = 30_000
+ASSET_RESOURCE_TYPES = ("script", "stylesheet", "font", "image")
 VIEWPORT_WIDTH = 1365
 VIEWPORT_HEIGHT = 768
 FRAME_WIDTH = 960
