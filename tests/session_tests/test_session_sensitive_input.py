@@ -9,13 +9,13 @@ from langchain_core.messages import AIMessage
 from langchain_core.tools import tool
 from langgraph.types import interrupt
 
-from tabvio_agent import constants
-from tabvio_agent.exceptions import (
+from navgent import constants
+from navgent.exceptions import (
     SensitiveInputNotPendingError,
     SessionNotWaitingForInputError,
 )
-from tabvio_agent.settings import AgentSettings
-from tabvio_agent.shared.events import publish_custom_event
+from navgent.settings import AgentSettings
+from navgent.shared.events import publish_custom_event
 
 from .session_support import build_session, next_event, ready
 

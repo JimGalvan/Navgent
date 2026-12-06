@@ -1,6 +1,6 @@
 from playwright.async_api import Browser, Playwright, async_playwright
 
-from tabvio_agent.browser.constants import BROWSER_LAUNCH_ARGS
+from navgent.browser.constants import BROWSER_LAUNCH_ARGS
 
 
 class BrowserManager:

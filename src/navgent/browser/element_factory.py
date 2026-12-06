@@ -1,4 +1,4 @@
-from tabvio_agent.browser.models import Bounds, Element
+from navgent.browser.models import Bounds, Element
 
 
 class ElementFactory:

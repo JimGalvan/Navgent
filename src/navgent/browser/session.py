@@ -10,8 +10,8 @@ from playwright.async_api import BrowserContext, ElementHandle, Page
 from playwright.async_api import Frame as PlaywrightFrame
 from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 
-from tabvio_agent.browser.browser_manager import BrowserManager
-from tabvio_agent.browser.browser_utils import (
+from navgent.browser.browser_manager import BrowserManager
+from navgent.browser.browser_utils import (
     evaluate_handle_with_timeout,
     evaluate_with_timeout,
     get_js_script,
@@ -19,7 +19,7 @@ from tabvio_agent.browser.browser_utils import (
     normalize_key,
     url_origin,
 )
-from tabvio_agent.browser.constants import (
+from navgent.browser.constants import (
     FRAME_QUALITY,
     LOAD_TIMEOUT_MS,
     OBSERVE_ATTEMPTS,
@@ -28,17 +28,17 @@ from tabvio_agent.browser.constants import (
     VIEWPORT_HEIGHT,
     VIEWPORT_WIDTH,
 )
-from tabvio_agent.browser.element_factory import ElementFactory
-from tabvio_agent.browser.models import Element, Iframe, Observation, Tab, Viewport
-from tabvio_agent.browser.page_content import PageContent
-from tabvio_agent.browser.payment_detection_result import PaymentDetectionResult
-from tabvio_agent.browser.payment_detector import PaymentDetector
-from tabvio_agent.browser.target_registry import TargetRegistry
+from navgent.browser.element_factory import ElementFactory
+from navgent.browser.models import Element, Iframe, Observation, Tab, Viewport
+from navgent.browser.page_content import PageContent
+from navgent.browser.payment_detection_result import PaymentDetectionResult
+from navgent.browser.payment_detector import PaymentDetector
+from navgent.browser.target_registry import TargetRegistry
 
 logger = logging.getLogger(__name__)
 
 MASK_FIELD_SCRIPT = """field => {
-    field.dataset.tabvioSensitive = 'true';
+    field.dataset.navgentSensitive = 'true';
     field.style.setProperty('-webkit-text-security', 'disc', 'important');
 }"""
 

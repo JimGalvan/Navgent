@@ -3,20 +3,20 @@ from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 from uuid import UUID, uuid4
 
-from tabvio_agent.models import CredentialMetadata, CredentialSecret
-from tabvio_agent.session import BrowserAgentSession
-from tabvio_agent.settings import AgentSettings
+from navgent.models import CredentialMetadata, CredentialSecret
+from navgent.session import BrowserAgentSession
+from navgent.settings import AgentSettings
 
 
 class SessionConstructionTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        manager_patch = patch("tabvio_agent.session.BrowserManager")
+        manager_patch = patch("navgent.session.BrowserManager")
         self.browser_manager = manager_patch.start()
         self.addCleanup(manager_patch.stop)
-        browser_patch = patch("tabvio_agent.session.BrowserSession")
+        browser_patch = patch("navgent.session.BrowserSession")
         self.browser = browser_patch.start()
         self.addCleanup(browser_patch.stop)
-        agent_patch = patch("tabvio_agent.session.build_browser_agent")
+        agent_patch = patch("navgent.session.build_browser_agent")
         self.agent = agent_patch.start()
         self.addCleanup(agent_patch.stop)
 

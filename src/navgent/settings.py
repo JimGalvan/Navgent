@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from tabvio_agent.constants import (
+from navgent.constants import (
     DEFAULT_FAST_MODEL,
     DEFAULT_MAX_RUNTIME_SECONDS,
     DEFAULT_SENSITIVE_INPUT_WINDOW_SECONDS,

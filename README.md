@@ -1,11 +1,11 @@
-# tabvio-agent
+# navgent
 
 A Python browser agent that carries out tasks on websites and hands control back to a person for questions, MFA codes, and payments.
 
 ## Install
 
 ```sh
-uv add tabvio-agent
+uv add navgent
 uv run playwright install chromium
 ```
 
@@ -17,7 +17,7 @@ Set `OPENAI_API_KEY` before running. Task output and questions arrive through `e
 import asyncio
 from getpass import getpass
 
-from tabvio_agent import AgentSettings, BrowserAgentSession
+from navgent import AgentSettings, BrowserAgentSession
 
 
 async def main():

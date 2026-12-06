@@ -4,7 +4,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
-from tabvio_agent.browser.page_content import PageContent
+from navgent.browser.page_content import PageContent
 
 VIEWPORT_HEIGHT = 768
 
@@ -50,7 +50,7 @@ class PageContentTests(unittest.IsolatedAsyncioTestCase):
             ])),
             json.dumps(scan([])),
         ])
-        with patch("tabvio_agent.browser.page_content.evaluate_with_timeout", evaluate):
+        with patch("navgent.browser.page_content.evaluate_with_timeout", evaluate):
             content = await PageContent.get_page_content(
                 page, page_frames[0], scan([text_block("Checkout")]), char_budget=400,
             )
@@ -64,7 +64,7 @@ class PageContentTests(unittest.IsolatedAsyncioTestCase):
         page_frames = frames(2)
         page = SimpleNamespace(frames=page_frames)
         with patch(
-            "tabvio_agent.browser.page_content.evaluate_with_timeout",
+            "navgent.browser.page_content.evaluate_with_timeout",
             AsyncMock(side_effect=asyncio.CancelledError),
         ):
             with self.assertRaises(asyncio.CancelledError):

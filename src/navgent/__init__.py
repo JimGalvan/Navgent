@@ -1,11 +1,11 @@
-from tabvio_agent.browser.constants import (
+from navgent.browser.constants import (
     CONTROL_KEYS,
     MAX_CONTROL_SCROLL_PIXELS,
     VIEWPORT_HEIGHT,
     VIEWPORT_WIDTH,
 )
-from tabvio_agent.credentials import CredentialProvider
-from tabvio_agent.events import (
+from navgent.credentials import CredentialProvider
+from navgent.events import (
     AgentEvent,
     AgentMessageDeltaEvent,
     BrowserControlAppliedEvent,
@@ -19,12 +19,12 @@ from tabvio_agent.events import (
     SessionStatusEvent,
     TaskTodosEvent,
 )
-from tabvio_agent.exceptions import (
+from navgent.exceptions import (
     SensitiveInputNotPendingError,
     SessionNotReadyForFollowUpError,
     SessionNotWaitingForInputError,
 )
-from tabvio_agent.models import (
+from navgent.models import (
     BrowserControlAction,
     ClickAction,
     ControlKey,
@@ -37,8 +37,8 @@ from tabvio_agent.models import (
     TextAction,
     Todo,
 )
-from tabvio_agent.session import BrowserAgentSession
-from tabvio_agent.settings import AgentSettings
+from navgent.session import BrowserAgentSession
+from navgent.settings import AgentSettings
 
 __all__ = [
     "CONTROL_KEYS",

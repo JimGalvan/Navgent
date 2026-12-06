@@ -28,10 +28,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from tabvio_agent.browser.browser_manager import BrowserManager  # noqa: E402
-from tabvio_agent.browser.constants import VIEWPORT_HEIGHT, VIEWPORT_WIDTH  # noqa: E402
-from tabvio_agent.browser.models import Viewport  # noqa: E402
-from tabvio_agent.browser.session import BrowserSession  # noqa: E402
+from navgent.browser.browser_manager import BrowserManager  # noqa: E402
+from navgent.browser.constants import VIEWPORT_HEIGHT, VIEWPORT_WIDTH  # noqa: E402
+from navgent.browser.models import Viewport  # noqa: E402
+from navgent.browser.session import BrowserSession  # noqa: E402
 
 PAGES = Path(__file__).resolve().parent
 SITE_ROOT = PAGES.parent

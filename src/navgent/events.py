@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Literal, TypeAlias
 from uuid import UUID
 
-from tabvio_agent.models import BrowserAction, SessionStatus, Todo
+from navgent.models import BrowserAction, SessionStatus, Todo
 
 
 @dataclass(frozen=True)

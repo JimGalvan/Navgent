@@ -8,15 +8,15 @@ from langgraph.errors import GraphInterrupt
 from langgraph.types import interrupt
 from pydantic import ValidationError
 
-from tabvio_agent.browser.session import BrowserSession
-from tabvio_agent.browser_agent.constants import (
+from navgent.browser.session import BrowserSession
+from navgent.browser_agent.constants import (
     ACTION_DELAY_SECONDS,
     PAGE_TEXT_CHARACTER_LIMIT,
 )
-from tabvio_agent.browser_agent.context import AgentContext
-from tabvio_agent.browser_agent.payment_summary import generate_payment_summary
-from tabvio_agent.browser_agent.schema_utils import SchemaUtils
-from tabvio_agent.browser_agent.steps import (
+from navgent.browser_agent.context import AgentContext
+from navgent.browser_agent.payment_summary import generate_payment_summary
+from navgent.browser_agent.schema_utils import SchemaUtils
+from navgent.browser_agent.steps import (
     BrowserStep,
     ClickStep,
     CredentialFillStep,
@@ -31,11 +31,11 @@ from tabvio_agent.browser_agent.steps import (
     step_reference,
     validate_plan,
 )
-from tabvio_agent.credentials import CredentialProvider
-from tabvio_agent.sensitive_input import SensitiveInputChannel
-from tabvio_agent.settings import AgentSettings
-from tabvio_agent.shared.events import publish_custom_event
-from tabvio_agent.shared.verification import (
+from navgent.credentials import CredentialProvider
+from navgent.sensitive_input import SensitiveInputChannel
+from navgent.settings import AgentSettings
+from navgent.shared.events import publish_custom_event
+from navgent.shared.verification import (
     describe_entered_code,
     explain_missing_code,
 )

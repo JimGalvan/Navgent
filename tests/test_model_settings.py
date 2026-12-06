@@ -4,9 +4,9 @@ import unittest
 from dataclasses import FrozenInstanceError
 from unittest.mock import call, patch, sentinel
 
-from tabvio_agent.browser_agent import browser_agent
-from tabvio_agent.settings import AgentSettings
-from tabvio_agent.shared import llm
+from navgent.browser_agent import browser_agent
+from navgent.settings import AgentSettings
+from navgent.shared import llm
 
 
 class ModelSettingsTests(unittest.TestCase):
@@ -38,7 +38,7 @@ class ModelSettingsTests(unittest.TestCase):
             settings.headless = False
 
     def test_explicit_models_ignore_environment_settings(self) -> None:
-        with patch.dict(os.environ, {"TABVIO_STRONG_MODEL": "invalid", "TABVIO_FAST_MODEL": "invalid"}):
+        with patch.dict(os.environ, {"NAVGENT_STRONG_MODEL": "invalid", "NAVGENT_FAST_MODEL": "invalid"}):
             self.assertEqual(AgentSettings(), AgentSettings(strong_model="openai:gpt-5.6-luna"))
             for builder in (llm.build_strong_model, llm.build_fast_model):
                 with self.subTest(builder=builder.__name__):
@@ -98,7 +98,7 @@ class ModelSettingsTests(unittest.TestCase):
 
     def test_browser_agent_and_page_navigator_use_the_supplied_models(self) -> None:
         settings = AgentSettings(strong_model="openai:browser-model", fast_model="anthropic:navigator-model")
-        with patch.dict(os.environ, {"TABVIO_STRONG_MODEL": "invalid", "TABVIO_FAST_MODEL": "invalid"}):
+        with patch.dict(os.environ, {"NAVGENT_STRONG_MODEL": "invalid", "NAVGENT_FAST_MODEL": "invalid"}):
             with patch.object(llm, "init_chat_model", side_effect=[sentinel.fast_model, sentinel.strong_model]) as initialize:
                 with patch.object(browser_agent, "create_deep_agent", return_value=sentinel.agent) as create:
                     agent = browser_agent.build_browser_agent(sentinel.browser, sentinel.inputs, settings)

@@ -5,8 +5,8 @@
 // finds it empty, the same way item.html says "no item selected".
 
 var Shop = (function () {
-  var CART_KEY = 'tabvio-shop-cart';
-  var SHIPPING_KEY = 'tabvio-shop-shipping';
+  var CART_KEY = 'navgent-shop-cart';
+  var SHIPPING_KEY = 'navgent-shop-shipping';
 
   var SHIPPING_FEE = 6.95;
   var TAX_RATE = 0.0825;

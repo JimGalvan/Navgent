@@ -1,7 +1,7 @@
 import html
 from dataclasses import dataclass
 
-from tabvio_agent.browser.constants import MAX_ELEMENTS
+from navgent.browser.constants import MAX_ELEMENTS
 
 
 @dataclass

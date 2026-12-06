@@ -4,8 +4,8 @@ from dataclasses import dataclass
 
 from playwright.async_api import Frame, Page
 
-from tabvio_agent.browser.browser_utils import evaluate_with_timeout, get_js_script
-from tabvio_agent.browser.models import Bounds, Viewport
+from navgent.browser.browser_utils import evaluate_with_timeout, get_js_script
+from navgent.browser.models import Bounds, Viewport
 
 WHITESPACE = re.compile(r"\s+")
 NGRAM_SIZE = 5

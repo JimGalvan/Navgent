@@ -8,7 +8,7 @@ Every `.ipynb` ends with a `metadata` block that says which kernel it wants:
 "kernelspec": {
   "display_name": "Python 3 (Playwright)",
   "language": "python",
-  "name": "tabvio-playwright"
+  "name": "navgent-playwright"
 }
 ```
 
@@ -17,9 +17,9 @@ Two kernels are registered in `.venv/share/jupyter/kernels/`:
 | name | what it runs |
 |---|---|
 | `python3` | the normal `ipykernel_launcher` |
-| `tabvio-playwright` | [`pw_kernel.py`](../pw_kernel.py) |
+| `navgent-playwright` | [`pw_kernel.py`](../pw_kernel.py) |
 
-Use `tabvio-playwright` for any notebook that drives Playwright.
+Use `navgent-playwright` for any notebook that drives Playwright.
 
 ## Why the Playwright kernel exists
 

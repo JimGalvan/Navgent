@@ -7,9 +7,9 @@ from langchain_core.tools import tool
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import interrupt
 
-from tabvio_agent.session import BrowserAgentSession
-from tabvio_agent.settings import AgentSettings
-from tabvio_agent.shared.events import publish_custom_event
+from navgent.session import BrowserAgentSession
+from navgent.settings import AgentSettings
+from navgent.shared.events import publish_custom_event
 
 
 class ScriptedModel(GenericFakeChatModel):
@@ -47,8 +47,8 @@ def build_session(*messages, settings=None, tools=None, browser=None):
         return create_deep_agent(
             model=model, tools=selected_tools or [ask_person], checkpointer=InMemorySaver(),
         )
-    with patch("tabvio_agent.session.BrowserSession", return_value=browser):
-        with patch("tabvio_agent.session.build_browser_agent", side_effect=build_agent):
+    with patch("navgent.session.BrowserSession", return_value=browser):
+        with patch("navgent.session.build_browser_agent", side_effect=build_agent):
             session = BrowserAgentSession(settings or AgentSettings())
     return session, browser
 

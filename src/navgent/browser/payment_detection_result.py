@@ -1,10 +1,10 @@
 from urllib.parse import urlsplit
 
-from tabvio_agent.browser.constants import (
+from navgent.browser.constants import (
     PAY_BUTTON_SIGNAL_KIND,
     PAYMENT_HANDOFF_SIGNAL_KINDS,
 )
-from tabvio_agent.browser.models import PaymentSignal
+from navgent.browser.models import PaymentSignal
 
 
 class PaymentDetectionResult:

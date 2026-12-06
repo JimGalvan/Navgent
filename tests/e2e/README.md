@@ -1,13 +1,13 @@
 # E2E test pages
 
-Two hand-driven test sites for exercising Tabvio against a real browser:
+Two hand-driven test sites for exercising Navgent against a real browser:
 
 - `index.html` — one page of nested iframes, covered below.
 - `nav/` — five linked pages for navigation and tabs, no iframes. See `nav/README.md`.
 
 ## The iframe page
 
-`index.html` is a hand-driven page for exercising Tabvio against a real browser.
+`index.html` is a hand-driven page for exercising Navgent against a real browser.
 
 Serve it (relative links and `window.open` behave better over http than `file://`):
 

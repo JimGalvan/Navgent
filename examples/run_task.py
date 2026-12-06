@@ -2,8 +2,8 @@ import argparse
 import asyncio
 from getpass import getpass
 
-from tabvio_agent import AgentSettings, BrowserAgentSession
-from tabvio_agent.events import (
+from navgent import AgentSettings, BrowserAgentSession
+from navgent.events import (
     AgentMessageDeltaEvent,
     InputRequiredEvent,
     RunCompletedEvent,

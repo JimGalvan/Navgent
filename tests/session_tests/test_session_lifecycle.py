@@ -5,12 +5,12 @@ from uuid import uuid4
 
 from langchain_core.messages import AIMessage
 
-from tabvio_agent.exceptions import (
+from navgent.exceptions import (
     SensitiveInputNotPendingError,
     SessionNotReadyForFollowUpError,
     SessionNotWaitingForInputError,
 )
-from tabvio_agent.models import ClickAction
+from navgent.models import ClickAction
 
 from .session_support import build_session, next_event, ready
 from .test_session_sensitive_input import sensitive_tools

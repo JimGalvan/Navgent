@@ -1,7 +1,7 @@
 from typing import Protocol
 from uuid import UUID
 
-from tabvio_agent.models import CredentialMetadata, CredentialSecret
+from navgent.models import CredentialMetadata, CredentialSecret
 
 
 class CredentialProvider(Protocol):

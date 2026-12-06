@@ -7,15 +7,15 @@ from types import TracebackType
 from typing import Any, Self
 from uuid import UUID, uuid4
 
-from tabvio_agent import constants
-from tabvio_agent.browser.browser_manager import BrowserManager
-from tabvio_agent.browser.constants import FRAME_QUALITY, FRAME_QUALITY_TAKEOVER
-from tabvio_agent.browser.session import BrowserSession
-from tabvio_agent.browser_agent.browser_agent import build_browser_agent
-from tabvio_agent.browser_agent.context import AgentContext
-from tabvio_agent.credentials import CredentialProvider, SelectedCredentialProvider
-from tabvio_agent.event_utils import EventUtils
-from tabvio_agent.events import (
+from navgent import constants
+from navgent.browser.browser_manager import BrowserManager
+from navgent.browser.constants import FRAME_QUALITY, FRAME_QUALITY_TAKEOVER
+from navgent.browser.session import BrowserSession
+from navgent.browser_agent.browser_agent import build_browser_agent
+from navgent.browser_agent.context import AgentContext
+from navgent.credentials import CredentialProvider, SelectedCredentialProvider
+from navgent.event_utils import EventUtils
+from navgent.events import (
     AgentEvent,
     AgentMessageDeltaEvent,
     BrowserCaptureFailedEvent,
@@ -31,15 +31,15 @@ from tabvio_agent.events import (
     TakeoverEndedEvent,
     TakeoverStartedEvent,
 )
-from tabvio_agent.exceptions import (
+from navgent.exceptions import (
     SensitiveInputNotPendingError,
     SessionNotReadyForFollowUpError,
     SessionNotWaitingForInputError,
 )
-from tabvio_agent.models import BrowserControlAction, SessionStatus
-from tabvio_agent.runtime import LangChainAgentRuntime
-from tabvio_agent.sensitive_input import SensitiveInputChannel
-from tabvio_agent.settings import AgentSettings
+from navgent.models import BrowserControlAction, SessionStatus
+from navgent.runtime import LangChainAgentRuntime
+from navgent.sensitive_input import SensitiveInputChannel
+from navgent.settings import AgentSettings
 
 
 class BrowserAgentSession:

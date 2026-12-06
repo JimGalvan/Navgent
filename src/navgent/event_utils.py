@@ -3,8 +3,8 @@ from datetime import datetime
 from typing import Any, get_args
 from uuid import UUID
 
-from tabvio_agent.events import AgentEvent
-from tabvio_agent.models import Todo
+from navgent.events import AgentEvent
+from navgent.models import Todo
 
 
 class EventUtils:

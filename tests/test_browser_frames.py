@@ -2,8 +2,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
-from tabvio_agent.browser.browser_manager import BrowserManager
-from tabvio_agent.browser.session import BrowserSession
+from navgent.browser.browser_manager import BrowserManager
+from navgent.browser.session import BrowserSession
 
 
 class BrowserFrameTests(unittest.IsolatedAsyncioTestCase):

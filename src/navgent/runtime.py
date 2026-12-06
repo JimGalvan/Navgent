@@ -2,7 +2,7 @@ from typing import Any
 
 from langgraph.types import Command
 
-from tabvio_agent import constants
+from navgent import constants
 
 
 def extract_text(content: Any) -> str:

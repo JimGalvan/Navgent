@@ -2,8 +2,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
-from tabvio_agent.browser.browser_manager import BrowserManager
-from tabvio_agent.browser.session import BrowserSession
+from navgent.browser.browser_manager import BrowserManager
+from navgent.browser.session import BrowserSession
 
 
 class FormValueTests(unittest.IsolatedAsyncioTestCase):
@@ -20,7 +20,7 @@ class FormValueTests(unittest.IsolatedAsyncioTestCase):
 
     async def read(self, fields):
         with patch(
-            "tabvio_agent.browser.session.evaluate_with_timeout",
+            "navgent.browser.session.evaluate_with_timeout",
             AsyncMock(return_value=fields),
         ):
             return await self.browser.get_form_values()

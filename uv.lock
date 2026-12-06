@@ -1533,6 +1533,53 @@ wheels = [
 ]
 
 [[package]]
+name = "navgent"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "deepagents" },
+    { name = "langchain" },
+    { name = "langchain-core" },
+    { name = "langchain-openai" },
+    { name = "langchain-quickjs" },
+    { name = "langgraph" },
+    { name = "playwright" },
+    { name = "pydantic" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "ipykernel" },
+    { name = "notebook" },
+    { name = "pytest" },
+    { name = "pytest-timeout" },
+    { name = "python-dotenv" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "deepagents", specifier = ">=0.7.25,<0.8" },
+    { name = "langchain", specifier = ">=1.4.6,<2.0" },
+    { name = "langchain-core", specifier = ">=1.6.10,<2.0" },
+    { name = "langchain-openai", specifier = ">=1.7.2,<2.0" },
+    { name = "langchain-quickjs", specifier = ">=0.3.9,<0.4" },
+    { name = "langgraph", specifier = ">=1.2.15,<2.0" },
+    { name = "playwright", specifier = ">=1.59.0,<2.0" },
+    { name = "pydantic", specifier = ">=2.0,<3.0" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "ipykernel", specifier = ">=7.3.0" },
+    { name = "notebook", specifier = ">=7.6.2" },
+    { name = "pytest", specifier = ">=8.0.0,<9.0.0" },
+    { name = "pytest-timeout", specifier = ">=2.4.0" },
+    { name = "python-dotenv" },
+    { name = "ruff", specifier = ">=0.15.17" },
+]
+
+[[package]]
 name = "nbclient"
 version = "0.11.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2679,53 +2726,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/28/e3/55dcc2cfbc3ca9c29519eb6884dd1415ecb53b0e934862d3559ddcb7e20b/stack_data-0.6.3.tar.gz", hash = "sha256:836a778de4fec4dcd1dcd89ed8abff8a221f58308462e1c4aa2a3cf30148f0b9", size = 44707, upload-time = "2023-09-30T13:58:05.479Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/f1/7b/ce1eafaf1a76852e2ec9b22edecf1daa58175c090266e9f6c64afcd81d91/stack_data-0.6.3-py3-none-any.whl", hash = "sha256:d5558e0c25a4cb0853cddad3d77da9891a08cb85dd9f9f91b9f8cd66e511e695", size = 24521, upload-time = "2023-09-30T13:58:03.53Z" },
-]
-
-[[package]]
-name = "tabvio-agent"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "deepagents" },
-    { name = "langchain" },
-    { name = "langchain-core" },
-    { name = "langchain-openai" },
-    { name = "langchain-quickjs" },
-    { name = "langgraph" },
-    { name = "playwright" },
-    { name = "pydantic" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "ipykernel" },
-    { name = "notebook" },
-    { name = "pytest" },
-    { name = "pytest-timeout" },
-    { name = "python-dotenv" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "deepagents", specifier = ">=0.7.25,<0.8" },
-    { name = "langchain", specifier = ">=1.4.6,<2.0" },
-    { name = "langchain-core", specifier = ">=1.6.10,<2.0" },
-    { name = "langchain-openai", specifier = ">=1.7.2,<2.0" },
-    { name = "langchain-quickjs", specifier = ">=0.3.9,<0.4" },
-    { name = "langgraph", specifier = ">=1.2.15,<2.0" },
-    { name = "playwright", specifier = ">=1.59.0,<2.0" },
-    { name = "pydantic", specifier = ">=2.0,<3.0" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "ipykernel", specifier = ">=7.3.0" },
-    { name = "notebook", specifier = ">=7.6.2" },
-    { name = "pytest", specifier = ">=8.0.0,<9.0.0" },
-    { name = "pytest-timeout", specifier = ">=2.4.0" },
-    { name = "python-dotenv" },
-    { name = "ruff", specifier = ">=0.15.17" },
 ]
 
 [[package]]

@@ -4,11 +4,11 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import uuid4
 
-from tabvio_agent.browser.models import Bounds, Element
-from tabvio_agent.browser.payment_detection_result import PaymentDetectionResult
-from tabvio_agent.browser_agent.context import AgentContext
-from tabvio_agent.browser_agent.tools import build_browser_tools
-from tabvio_agent.models import CredentialMetadata, CredentialSecret
+from navgent.browser.models import Bounds, Element
+from navgent.browser.payment_detection_result import PaymentDetectionResult
+from navgent.browser_agent.context import AgentContext
+from navgent.browser_agent.tools import build_browser_tools
+from navgent.models import CredentialMetadata, CredentialSecret
 
 NO_BOUNDS = Bounds(0, 0, 0, 0, 0, 0, 0, 0)
 REASON = "Filling the contact details"
@@ -77,7 +77,7 @@ class AgentContactCredentialTests(unittest.IsolatedAsyncioTestCase):
         runtime = SimpleNamespace(context=AgentContext(), state={"messages": []})
         events = []
         event_patch = patch(
-            "tabvio_agent.browser_agent.tools.publish_custom_event",
+            "navgent.browser_agent.tools.publish_custom_event",
             side_effect=lambda event_type, payload: events.append(
                 {"event_type": event_type, "payload": payload}
             ),

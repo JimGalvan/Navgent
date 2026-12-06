@@ -10,8 +10,8 @@ and payment detection.
 
 import asyncio
 
-from tabvio_agent.browser.browser_manager import BrowserManager
-from tabvio_agent.browser.session import BrowserSession
+from navgent.browser.browser_manager import BrowserManager
+from navgent.browser.session import BrowserSession
 
 CHECKOUT = """<!doctype html>
 <title>Checkout regression</title>

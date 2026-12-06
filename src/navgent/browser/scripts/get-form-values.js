@@ -8,7 +8,7 @@
 
   function isPrivate(control) {
     if (sensitive.has(control)) return true;
-    if (control.dataset.tabvioSensitive) return true;
+    if (control.dataset.navgentSensitive) return true;
     if (PRIVATE_INPUT_TYPES.includes(control.type)) return true;
 
     const autocomplete = (control.getAttribute('autocomplete') || '').toLowerCase();

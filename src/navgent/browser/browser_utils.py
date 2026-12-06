@@ -2,7 +2,7 @@ import asyncio
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from tabvio_agent.browser.constants import EVALUATE_TIMEOUT_SECONDS, KEY_ALIASES
+from navgent.browser.constants import EVALUATE_TIMEOUT_SECONDS, KEY_ALIASES
 
 
 def get_js_script(name: str) -> str:
