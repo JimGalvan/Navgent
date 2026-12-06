@@ -2,6 +2,7 @@ import os
 import runpy
 import unittest
 from dataclasses import FrozenInstanceError
+from types import SimpleNamespace
 from unittest.mock import call, patch, sentinel
 
 from navgent.browser_agent import browser_agent
@@ -101,7 +102,7 @@ class ModelSettingsTests(unittest.TestCase):
         with patch.dict(os.environ, {"NAVGENT_STRONG_MODEL": "invalid", "NAVGENT_FAST_MODEL": "invalid"}):
             with patch.object(llm, "init_chat_model", side_effect=[sentinel.fast_model, sentinel.strong_model]) as initialize:
                 with patch.object(browser_agent, "create_deep_agent", return_value=sentinel.agent) as create:
-                    agent = browser_agent.build_browser_agent(sentinel.browser, sentinel.inputs, settings)
+                    agent = browser_agent.build_browser_agent(SimpleNamespace(lock=sentinel.lock), sentinel.inputs, settings)
         self.assertIs(agent, sentinel.agent)
         self.assertEqual(initialize.call_args_list, [
             call("anthropic:navigator-model"),

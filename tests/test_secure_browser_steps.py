@@ -52,6 +52,7 @@ class ObservedBrowser:
         self.page = SimpleNamespace(url="https://shop.example")
         self.redactor = SecretRedactor()
         self.current_step = None
+        self.lock = asyncio.Lock()
 
     def take_performed_clicks(self):
         return []

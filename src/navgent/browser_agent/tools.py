@@ -57,7 +57,7 @@ def build_browser_tools(
     pending_payment_observation = None
     pending_payment_question: str | None = None
     last_step = 0
-    browser_lock = asyncio.Lock()
+    browser_lock = browser.lock
 
     @tool
     async def navigate_and_observe(url: str, runtime: ToolRuntime[AgentContext]) -> str:

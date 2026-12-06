@@ -76,6 +76,7 @@ class BrowserSession:
             self._asset_hosts = {host.lower() for host in asset_hosts}
         self._on_request_blocked = on_request_blocked
         self.current_step: int | None = None
+        self.lock = asyncio.Lock()
         self._recorders: list[PageRecorder] = []
         self._recording_starts: list[asyncio.Task[None]] = []
         self._performed_clicks: list[PerformedClick] = []
