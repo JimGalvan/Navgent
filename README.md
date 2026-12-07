@@ -1,6 +1,6 @@
 # navgent
 
-A Python browser agent that carries out tasks on websites and hands control back to a person for questions, MFA codes, and payments.
+A Python browser agent that carries out tasks on websites and hands control back to a person for questions, MFA codes, and payments. Built with Langchain and Playwright. 
 
 ## Install
 
